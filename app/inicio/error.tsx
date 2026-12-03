@@ -2,10 +2,7 @@
 
 import { useEffect } from 'react'
 import ServerStatusBanner from '@/src/components/shared/serverStatusBanner/ServerStatusBanner'
-import {
-  clearServerReadyCache,
-  useServerWarmup,
-} from '@/src/hooks/useServerWarmup'
+import { useServerWarmup } from '@/src/hooks/useServerWarmup'
 
 export default function ErrorPage({
   reset,
@@ -13,11 +10,9 @@ export default function ErrorPage({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  useEffect(() => {
-    clearServerReadyCache()
-  }, [])
-
-  const { status, elapsedSeconds, wasWaking, retry } = useServerWarmup()
+  const { status, elapsedSeconds, wasWaking, retry } = useServerWarmup({
+    bypassCache: true,
+  })
 
   useEffect(() => {
     if (status === 'ready') {
