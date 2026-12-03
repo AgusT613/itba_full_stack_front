@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 
 import signOutAction from '@/src/actions/signOutAction'
 import { ThemeToggle } from '@/src/components/shared/theme/ThemeToggle'
+import { clearServerWarmupCaches } from '@/src/hooks/useServerWarmup'
 import { cn } from '@/src/lib/utils'
 import type { INavItem } from '@/src/types/navItem'
 import BankLogo from '../bankLogo/BankLogo'
@@ -26,6 +27,7 @@ export default function AsideNav({
   const router = useRouter()
 
   const handleLogOut = async () => {
+    clearServerWarmupCaches()
     await signOutAction()
     router.push('/')
   }

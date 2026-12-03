@@ -16,6 +16,7 @@ export default function SignInForm() {
 
     setMessage(res.message)
     setSuccess(res.success)
+    return { serverUnavailable: res.serverUnavailable }
   }
 
   useEffect(() => {

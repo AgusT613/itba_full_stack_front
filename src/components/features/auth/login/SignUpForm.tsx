@@ -18,6 +18,7 @@ export default function SignUpForm() {
     setMessage(res.message)
     setSuccess(res.success)
     setUrlRedirection(res.urlRedirection)
+    return { serverUnavailable: res.serverUnavailable }
   }
 
   useEffect(() => {
