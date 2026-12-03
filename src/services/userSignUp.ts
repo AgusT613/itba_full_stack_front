@@ -17,10 +17,21 @@ export default async function userSignUp(formData: FormData) {
       },
     })
 
+    if (response.status >= 500) {
+      return {
+        message:
+          'El servidor no está disponible. Por favor, inténtalo de nuevo más tarde.',
+        success: false,
+        serverUnavailable: true,
+        urlRedirection: null,
+      }
+    }
+
     if (response.status !== 201 || !data) {
       return {
         message: `No se pudo crear el usuario. ${response.statusText}`,
         success: false,
+        serverUnavailable: false,
         urlRedirection: null,
       }
     }
@@ -28,6 +39,7 @@ export default async function userSignUp(formData: FormData) {
     return {
       message: 'Usuario creado, redirigiendo al homebanking',
       success: true,
+      serverUnavailable: false,
       urlRedirection: '/inicio',
     }
   } catch {
@@ -35,6 +47,7 @@ export default async function userSignUp(formData: FormData) {
       message:
         'El servidor no está disponible. Por favor, inténtalo de nuevo más tarde.',
       success: false,
+      serverUnavailable: true,
       urlRedirection: null,
     }
   }

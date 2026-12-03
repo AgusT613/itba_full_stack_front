@@ -188,4 +188,43 @@ describe('LoginForm warmup integration', () => {
     })
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
+
+  it('invalidates cached ready banner when submit detects backend unavailable', async () => {
+    window.sessionStorage.setItem(
+      'itbank_server_ready_at',
+      String(Date.now() - 2_000),
+    )
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({ status: 'waking' }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(
+      <LoginForm
+        formAction={vi.fn(async () => ({ serverUnavailable: true }))}
+        success={false}
+        message='El servidor no está disponible.'
+        formTitle='Iniciar Sesión'
+      />,
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/servidor conectado y listo/i),
+      ).toBeInTheDocument()
+    })
+
+    const submitButton = screen.getByRole('button', { name: /iniciar sesión/i })
+    fireEvent.click(submitButton)
+
+    await waitFor(() => {
+      expect(screen.getByText(/despertando el servidor/i)).toBeInTheDocument()
+    })
+    expect(
+      screen.queryByText(/servidor conectado y listo/i),
+    ).not.toBeInTheDocument()
+  })
 })

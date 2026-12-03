@@ -12,7 +12,7 @@ const READY_CACHE_KEY = 'itbank_server_ready_at'
 const WAKING_SINCE_KEY = 'itbank_server_waking_since'
 const LAST_POLL_AT_KEY = 'itbank_server_last_poll_at'
 
-const READY_CACHE_TTL_MS = 2 * 60 * 1000
+const READY_CACHE_TTL_MS = 20 * 1000
 const WAKING_CACHE_TTL_MS = 2 * 60 * 1000
 const POLL_INTERVAL_MS = 5000
 const MAX_WAIT_MS = 90_000
@@ -283,10 +283,15 @@ export function useServerWarmup(options: UseServerWarmupOptions = {}) {
     startWarmup(true)
   }, [startWarmup])
 
+  const reportServerUnavailable = useCallback(() => {
+    startWarmup(true)
+  }, [startWarmup])
+
   return {
     status,
     elapsedSeconds,
     wasWaking,
     retry,
+    reportServerUnavailable,
   }
 }

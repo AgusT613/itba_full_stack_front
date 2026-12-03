@@ -4,8 +4,12 @@ import ServerStatusBanner from '@/src/components/shared/serverStatusBanner/Serve
 import { useServerWarmup } from '@/src/hooks/useServerWarmup'
 import FormMessage from '../formMessage/FormMessage'
 
+type FormActionResult = { serverUnavailable?: boolean }
+
 interface ILoginForm {
-  formAction: (formData: FormData) => Promise<void>
+  formAction: (
+    formData: FormData,
+  ) => Promise<FormActionResult | undefined> | Promise<void>
   success: boolean | null
   message: string | null
   formTitle: string
@@ -17,8 +21,16 @@ export default function LoginForm({
   message,
   formTitle,
 }: ILoginForm) {
-  const { status, elapsedSeconds, wasWaking, retry } = useServerWarmup()
+  const { status, elapsedSeconds, wasWaking, retry, reportServerUnavailable } =
+    useServerWarmup()
   const isWaitingForServer = status === 'checking' || status === 'waking'
+
+  const handleAction = async (formData: FormData) => {
+    const result = await formAction(formData)
+    if (result && 'serverUnavailable' in result && result.serverUnavailable) {
+      reportServerUnavailable()
+    }
+  }
 
   return (
     <div className='w-full max-w-sm mx-auto flex flex-col gap-4'>
@@ -29,7 +41,7 @@ export default function LoginForm({
         onRetry={retry}
       />
 
-      <form action={formAction} className='flex flex-col gap-5'>
+      <form action={handleAction} className='flex flex-col gap-5'>
         <div className='flex flex-col gap-1.5'>
           <label
             className='text-sm font-medium text-foreground/90'

@@ -28,8 +28,21 @@ export default async function userSignIn(formData: FormData) {
       },
     })
 
+    if (response.status >= 500) {
+      return {
+        success: false,
+        serverUnavailable: true,
+        message:
+          'El servidor no está disponible. Por favor, inténtalo de nuevo más tarde.',
+      }
+    }
+
     if (!response.ok || !data?.access_token) {
-      return { success: false, message: 'Credenciales inválidas' }
+      return {
+        success: false,
+        serverUnavailable: false,
+        message: 'Credenciales inválidas',
+      }
     }
 
     const cookieStore = await cookies()
@@ -44,11 +57,13 @@ export default async function userSignIn(formData: FormData) {
 
     return {
       success: true,
+      serverUnavailable: false,
       message: 'Logueo exitoso. Redirigiendo a su homebanking...',
     }
   } catch {
     return {
       success: false,
+      serverUnavailable: true,
       message:
         'El servidor no está disponible. Por favor, inténtalo de nuevo más tarde.',
     }
